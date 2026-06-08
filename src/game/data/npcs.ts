@@ -1,0 +1,226 @@
+import { NPC } from '../../types/game';
+
+export const NPCS: NPC[] = [
+  {
+    id: 'grandma',
+    name: '李奶奶',
+    x: 30,
+    y: 25,
+    direction: 'down',
+    schedule: [
+      { time: 6, x: 30, y: 25, action: 'sleeping' },
+      { time: 7, x: 28, y: 25, action: 'cooking' },
+      { time: 9, x: 30, y: 28, action: 'gardening' },
+      { time: 12, x: 28, y: 25, action: 'eating' },
+      { time: 14, x: 32, y: 26, action: 'sitting' },
+      { time: 17, x: 30, y: 28, action: 'gardening' },
+      { time: 19, x: 28, y: 25, action: 'cooking' },
+      { time: 21, x: 30, y: 25, action: 'sleeping' },
+    ],
+    friendship: 0,
+    dialogues: [
+      { text: '你好啊，年轻人。今天的天气真好，适合在院子里种种花。' },
+      { text: '我在这里住了一辈子了，看着这座小岛一点点变化。' },
+      { text: '种地最重要的是耐心，就像过日子一样。' },
+      {
+        text: '我年轻的时候也喜欢到处跑，现在老了，就喜欢坐在院子里看看天。',
+        condition: { minFriendship: 30 },
+      },
+      {
+        text: '春天的时候，山坡上的野花都开了，那景色真美啊。',
+        condition: { season: 'spring' },
+      },
+      {
+        text: '夏天太热了，我一般都在屋里乘凉，傍晚才出来活动。',
+        condition: { season: 'summer' },
+      },
+      {
+        text: '秋天是收获的季节，菜园里的菜都成熟了，真让人开心。',
+        condition: { season: 'autumn' },
+      },
+      {
+        text: '冬天来了，要多穿点衣服，别着凉了。',
+        condition: { season: 'winter' },
+      },
+    ],
+    currentDialogueIndex: 0,
+    spriteColor: '#E57373',
+  },
+  {
+    id: 'fisherman',
+    name: '老王',
+    x: 45,
+    y: 40,
+    direction: 'down',
+    schedule: [
+      { time: 5, x: 45, y: 40, action: 'sleeping' },
+      { time: 6, x: 50, y: 42, action: 'fishing' },
+      { time: 11, x: 48, y: 38, action: 'selling' },
+      { time: 13, x: 50, y: 42, action: 'fishing' },
+      { time: 17, x: 45, y: 40, action: 'eating' },
+      { time: 19, x: 48, y: 41, action: 'sitting' },
+      { time: 21, x: 45, y: 40, action: 'sleeping' },
+    ],
+    friendship: 0,
+    dialogues: [
+      { text: '嘿，小伙子，也来钓鱼吗？这湖里的鱼可肥了。' },
+      { text: '钓鱼最讲究的是心静，急不得。' },
+      { text: '我在这海边钓了四十年鱼，什么样的鱼没见过。' },
+      {
+        text: '早上5点到7点，是鲈鱼最活跃的时候，那个时候最好钓。',
+        condition: { minFriendship: 40 },
+      },
+      {
+        text: '春天的时候，鱼都在浅水区产卵，那个时候最容易上钩。',
+        condition: { season: 'spring' },
+      },
+      {
+        text: '夏天要钓深水，鱼都躲在凉快的地方。',
+        condition: { season: 'summer' },
+      },
+      {
+        text: '秋天是三文鱼洄游的季节，运气好能钓到大的！',
+        condition: { season: 'autumn' },
+      },
+      {
+        text: '冬天可以冰钓，别有一番风味，就是有点冷。',
+        condition: { season: 'winter' },
+      },
+    ],
+    currentDialogueIndex: 0,
+    spriteColor: '#64B5F6',
+  },
+  {
+    id: 'farmer',
+    name: '张大伯',
+    x: 20,
+    y: 35,
+    direction: 'down',
+    schedule: [
+      { time: 5, x: 20, y: 35, action: 'sleeping' },
+      { time: 6, x: 18, y: 33, action: 'farming' },
+      { time: 12, x: 20, y: 35, action: 'eating' },
+      { time: 14, x: 22, y: 34, action: 'farming' },
+      { time: 18, x: 20, y: 35, action: 'eating' },
+      { time: 20, x: 21, y: 36, action: 'sitting' },
+      { time: 21, x: 20, y: 35, action: 'sleeping' },
+    ],
+    friendship: 0,
+    dialogues: [
+      { text: '你好！种地可是个技术活，有什么不懂的尽管问我。' },
+      { text: '记得每天给作物浇水，不然它们会渴死的。' },
+      { text: '不同的季节要种不同的作物，搞错了可就白忙活了。' },
+      {
+        text: '我这有些多余的种子，你要是需要可以拿一些去种。',
+        condition: { minFriendship: 50 },
+      },
+      {
+        text: '春天适合种萝卜和土豆，长得快，收成也好。',
+        condition: { season: 'spring' },
+      },
+      {
+        text: '夏天种西瓜最好了，沙甜沙甜的，就是要等的时间长点。',
+        condition: { season: 'summer' },
+      },
+      {
+        text: '秋天是南瓜的季节，我家的南瓜派可是远近闻名的。',
+        condition: { season: 'autumn' },
+      },
+      {
+        text: '冬天地里没什么活，正好可以休息休息，准备明年的种子。',
+        condition: { season: 'winter' },
+      },
+    ],
+    currentDialogueIndex: 0,
+    spriteColor: '#81C784',
+  },
+  {
+    id: 'child',
+    name: '小明',
+    x: 35,
+    y: 30,
+    direction: 'down',
+    schedule: [
+      { time: 7, x: 35, y: 30, action: 'sleeping' },
+      { time: 8, x: 35, y: 30, action: 'eating' },
+      { time: 9, x: 38, y: 32, action: 'playing' },
+      { time: 12, x: 35, y: 30, action: 'eating' },
+      { time: 14, x: 40, y: 28, action: 'playing' },
+      { time: 17, x: 36, y: 31, action: 'playing' },
+      { time: 19, x: 35, y: 30, action: 'eating' },
+      { time: 21, x: 35, y: 30, action: 'sleeping' },
+    ],
+    friendship: 0,
+    dialogues: [
+      { text: '大哥哥/大姐姐，你是新来的吗？这座小岛可好玩了！' },
+      { text: '你知道吗？海边有好多漂亮的贝壳，我收集了好多呢！' },
+      { text: '我长大了也要像你一样，自己种地自己钓鱼！' },
+      {
+        text: '告诉你一个秘密，后山的山洞里有宝藏哦，不过我没敢进去。',
+        condition: { minFriendship: 60 },
+      },
+      {
+        text: '春天山坡上的花全开了，我摘了好多编花环！',
+        condition: { season: 'spring' },
+      },
+      {
+        text: '夏天可以去海边游泳！不过要小心，浪大的时候别去太远。',
+        condition: { season: 'summer' },
+      },
+      {
+        text: '秋天的落叶好美啊，我捡了好多好看的叶子做标本。',
+        condition: { season: 'autumn' },
+      },
+      {
+        text: '冬天下雪的时候可以堆雪人！你要不要和我一起堆？',
+        condition: { season: 'winter' },
+      },
+    ],
+    currentDialogueIndex: 0,
+    spriteColor: '#FFD54F',
+  },
+  {
+    id: 'cook',
+    name: '陈阿姨',
+    x: 25,
+    y: 20,
+    direction: 'down',
+    schedule: [
+      { time: 6, x: 25, y: 20, action: 'sleeping' },
+      { time: 7, x: 26, y: 19, action: 'cooking' },
+      { time: 10, x: 27, y: 20, action: 'serving' },
+      { time: 14, x: 25, y: 20, action: 'eating' },
+      { time: 15, x: 26, y: 19, action: 'cooking' },
+      { time: 18, x: 27, y: 20, action: 'serving' },
+      { time: 21, x: 25, y: 20, action: 'sleeping' },
+    ],
+    friendship: 0,
+    dialogues: [
+      { text: '欢迎光临！想吃点什么？我这里有各种家常菜。' },
+      { text: '做菜最重要的是心意，还有新鲜的食材。' },
+      { text: '你要是有多余的食材，可以拿来我教你怎么做菜。' },
+      {
+        text: '我新学了一道菜，你要是带齐食材来，我做给你尝尝。',
+        condition: { minFriendship: 45 },
+      },
+      {
+        text: '春天的草莓最适合做果酱了，酸甜可口。',
+        condition: { season: 'spring' },
+      },
+      {
+        text: '夏天最适合做凉拌菜了，清爽开胃。',
+        condition: { season: 'summer' },
+      },
+      {
+        text: '秋天的南瓜做派最好吃了，又甜又糯。',
+        condition: { season: 'autumn' },
+      },
+      {
+        text: '冬天喝一碗热腾腾的汤，整个人都暖和了。',
+        condition: { season: 'winter' },
+      },
+    ],
+    currentDialogueIndex: 0,
+    spriteColor: '#BA68C8',
+  },
+];
