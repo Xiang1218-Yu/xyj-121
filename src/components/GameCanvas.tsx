@@ -9,6 +9,7 @@ interface GameCanvasProps {
 export function GameCanvas({ width, height }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameLoopRef = useRef<GameLoop | null>(null);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -22,7 +23,12 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
     }
 
     const gameLoop = gameLoopRef.current;
-    gameLoop.init(canvas);
+
+    if (!initializedRef.current) {
+      gameLoop.init(canvas);
+      initializedRef.current = true;
+    }
+    
     gameLoop.start();
 
     const handleResize = () => {

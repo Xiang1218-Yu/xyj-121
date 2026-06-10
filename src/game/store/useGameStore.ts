@@ -16,7 +16,7 @@ import {
   Fish,
   Recipe,
 } from '../../types/game';
-import { ITEMS } from '../data/items';
+import { ITEMS, CROP_DATA } from '../data/items';
 import { FISHES } from '../data/fishes';
 import { RECIPES } from '../data/recipes';
 import { NPCS } from '../data/npcs';
@@ -25,7 +25,7 @@ import { eventBus, GameEvents } from '../engine/EventBus';
 
 const SAVE_KEY = 'xiaodaosuiyue_save';
 
-const createInitialState = (): Omit<GameState, '_persist'> => {
+const createInitialState = (): GameState => {
   const itemsCopy: Record<string, Item> = {};
   Object.entries(ITEMS).forEach(([key, item]) => {
     itemsCopy[key] = { ...item };
@@ -432,7 +432,6 @@ export const useGameStore = create<GameState & GameActions>()(
         const cropData = state.items[cropType];
         if (!cropData || cropData.season !== state.season) return;
 
-        const { CROP_DATA } = require('../data/items');
         const cropInfo = CROP_DATA[cropType];
         if (!cropInfo) return;
 
@@ -479,7 +478,6 @@ export const useGameStore = create<GameState & GameActions>()(
 
         state.addItem(crop.type, 1);
 
-        const { CROP_DATA } = require('../data/items');
         const cropInfo = CROP_DATA[crop.type];
         
         let newCrops = [...state.crops];
@@ -907,8 +905,7 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       saveGame: () => {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(get()));
-        set({ lastSaveTime: Date.now() });
+        set({ lastSaveTime: Date.now(), lastPlayTime: Date.now() });
         eventBus.emit(GameEvents.GAME_SAVED);
       },
 
@@ -917,9 +914,12 @@ export const useGameStore = create<GameState & GameActions>()(
         if (!saved) return false;
 
         try {
-          const savedState = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          const savedState = parsed.state || parsed;
           
-          const offlineTime = (Date.now() - savedState.lastPlayTime) / 1000;
+          if (!savedState || !savedState.player) return false;
+          
+          const offlineTime = (Date.now() - (savedState.lastPlayTime || Date.now())) / 1000;
           const offlineDays = Math.floor(offlineTime / 86400);
           
           if (offlineDays > 0) {
@@ -943,22 +943,44 @@ export const useGameStore = create<GameState & GameActions>()(
             savedState.year = currentYear;
             savedState.player.age = currentAge;
             
-            savedState.crops = savedState.crops.map((crop: Crop) => {
-              if (crop.watered) {
-                const newGrowth = Math.min(
-                  crop.growthStage + Math.floor(offlineDays / 2),
-                  crop.maxGrowthStage
-                );
-                return { ...crop, growthStage: newGrowth, watered: false };
-              }
-              return crop;
-            }).filter((crop: Crop) => crop.season === savedState.season);
+            if (savedState.crops) {
+              savedState.crops = savedState.crops.map((crop: Crop) => {
+                if (crop.watered) {
+                  const newGrowth = Math.min(
+                    crop.growthStage + Math.floor(offlineDays / 2),
+                    crop.maxGrowthStage
+                  );
+                  return { ...crop, growthStage: newGrowth, watered: false };
+                }
+                return crop;
+              }).filter((crop: Crop) => crop.season === savedState.season);
+            }
           }
           
+          const currentState = get();
           set({
+            ...currentState,
             ...savedState,
+            items: currentState.items,
+            fishes: currentState.fishes,
+            recipes: currentState.recipes,
+            map: savedState.map || currentState.map,
+            player: {
+              ...currentState.player,
+              ...savedState.player,
+            },
+            camera: {
+              x: savedState.player.x * TILE_SIZE,
+              y: savedState.player.y * TILE_SIZE,
+              targetX: savedState.player.x * TILE_SIZE,
+              targetY: savedState.player.y * TILE_SIZE,
+            },
             lastPlayTime: Date.now(),
             screen: 'game',
+            particles: [],
+            currentDialogue: null,
+            isFishing: false,
+            isCooking: false,
           });
           
           eventBus.emit(GameEvents.GAME_LOADED);
@@ -970,7 +992,14 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       hasSave: () => {
-        return localStorage.getItem(SAVE_KEY) !== null;
+        try {
+          const data = localStorage.getItem(SAVE_KEY);
+          if (!data) return false;
+          const parsed = JSON.parse(data);
+          return !!(parsed && parsed.state);
+        } catch {
+          return false;
+        }
       },
 
       deleteSave: () => {
@@ -979,6 +1008,7 @@ export const useGameStore = create<GameState & GameActions>()(
     }),
     {
       name: SAVE_KEY,
+      version: 1,
       partialize: (state) => ({
         day: state.day,
         season: state.season,
@@ -986,6 +1016,7 @@ export const useGameStore = create<GameState & GameActions>()(
         year: state.year,
         weather: state.weather,
         player: state.player,
+        map: state.map,
         crops: state.crops,
         npcs: state.npcs,
         discoveredFish: state.discoveredFish,
@@ -993,9 +1024,46 @@ export const useGameStore = create<GameState & GameActions>()(
         lastPlayTime: state.lastPlayTime,
         settings: state.settings,
       }),
+      merge: (persistedState, currentState) => {
+        if (!persistedState || typeof persistedState !== 'object') {
+          return currentState;
+        }
+        const persisted = persistedState as Partial<GameState>;
+        return {
+          ...currentState,
+          ...persisted,
+          items: currentState.items,
+          fishes: currentState.fishes,
+          recipes: currentState.recipes,
+          map: persisted.map || currentState.map,
+          player: {
+            ...currentState.player,
+            ...(persisted.player || {}),
+            inventory: persisted.player?.inventory || currentState.player.inventory,
+          },
+          camera: {
+            x: persisted.player?.x ? persisted.player.x * TILE_SIZE : currentState.camera.x,
+            y: persisted.player?.y ? persisted.player.y * TILE_SIZE : currentState.camera.y,
+            targetX: persisted.player?.x ? persisted.player.x * TILE_SIZE : currentState.camera.targetX,
+            targetY: persisted.player?.y ? persisted.player.y * TILE_SIZE : currentState.camera.targetY,
+          },
+          particles: [],
+          currentDialogue: null,
+          isFishing: false,
+          fishingProgress: 0,
+          fishingTarget: 0,
+          fishingResult: null,
+          isCooking: false,
+          cookingRecipe: null,
+          cookingProgress: 0,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.lastPlayTime = Date.now();
+          if (!state.map || state.map.length === 0) {
+            state.map = generateMap();
+          }
         }
       },
     }
